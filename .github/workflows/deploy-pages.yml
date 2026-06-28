@@ -3,12 +3,7 @@ name: Deploy Website to GitHub Pages
 on:
   push:
     branches: [ master ]
-    paths:
-      - 'index.html'
-      - 'study.html'
-      - 'exam.html'
-      - 'app.js'
-      - '.github/workflows/deploy-pages.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read
