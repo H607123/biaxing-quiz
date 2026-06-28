@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>刷题学习 - 变形监测</title>
+  <style>
+    :root {
+      --primary: #1677ff;
+      --primary-light: #e6f0ff;
+      --primary-dark: #0958d9;
+      --success: #52c41a;
+      --success-light: #f6ffed;
+      --error: #ff4d4f;
+      --error-light: #fff2f0;
+      --bg: #f5f5f5;
+      --card-bg: #ffffff;
+      --text: #333333;
+      --text-secondary: #666666;
+      --text-hint: #999999;
+      --border: #e8e8e8;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      padding-bottom: 100px;
+    }
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #1677ff 0%, #0958d9 100%);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header .back-btn {
+      color: #fff;
+      text-decoration: none;
+      font-size: 20px;
+      margin-right: 12px;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .header h1 { font-size: 18px; flex: 1; }
+    /* Tab bar */
+    .tab-bar {
+      display: flex;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 56px;
+      z-index: 99;
+    }
+    .tab-item {
+      flex: 1;
+      text-align: center;
+      padding: 12px 4px;
+      font-size: 15px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      position: relative;
+      transition: color 0.2s;
+    }
+    .tab-item.active {
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .tab-item.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 32px;
+      height: 3px;
+      background: var(--primary);
+      border-radius: 2px;
+    }
+    /* Progress bar */
+    .progress-section {
+      background: #fff;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    .progress-bar {
+      height: 6px;
+      background: var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 3px;
+      transition: width 0.3s;
+    }
+    /* Content */
+    .content {
+      max-width: 750px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .question-card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 20px 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      margin-bottom: 16px;
+    }
+    .question-type-tag {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 12px;
+      padding: 2px 10px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+    .question-text {
+      font-size: 16px;
+      line-height: 2;
+      margin-bottom: 16px;
+    }
+    .question-text .fill-input {
+      display: inline-block;
+      border: none;
+      border-bottom: 2px solid var(--primary);
+      background: var(--primary-light);
+      border-radius: 4px 4px 0 0;
+      padding: 2px 8px;
+      min-width: 80px;
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+      margin: 0 2px;
+    }
+    .question-text .fill-input:focus {
+      background: var(--primary-light);
+      border-bottom-color: var(--primary-dark);
+    }
+    /* Options */
+    .options-list { margin-top: 12px; }
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      padding: 12px 14px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: #fff;
+    }
+    .option-item:active { transform: scale(0.99); }
+    .option-item.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    .option-item.correct {
+      border-color: var(--success);
+      background: var(--success-light);
+    }
+    .option-item.wrong {
+      border-color: var(--error);
+      background: var(--error-light);
+    }
+    .option-letter {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--border);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      margin-right: 12px;
+      flex-shrink: 0;
+    }
+    .option-item.selected .option-letter {
+      background: var(--primary);
+      color: #fff;
+    }
+    .option-item.correct .option-letter {
+      background: var(--success);
+      color: #fff;
+    }
+    .option-item.wrong .option-letter {
+      background: var(--error);
+      color: #fff;
+    }
+    .option-text {
+      flex: 1;
+      font-size: 15px;
+      line-height: 1.6;
+      padding-top: 3px;
+    }
+    .option-check {
+      margin-left: 8px;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .option-item.correct .option-check { color: var(--success); }
+    .option-item.wrong .option-check { color: var(--error); }
+    /* Textarea */
+    .answer-textarea {
+      width: 100%;
+      min-height: 100px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 15px;
+      resize: vertical;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .answer-textarea:focus { border-color: var(--primary); }
+    /* Answer box */
+    .answer-box {
+      background: var(--success-light);
+      border: 1px solid var(--success);
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 16px;
+    }
+    .answer-box .answer-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--success);
+      margin-bottom: 6px;
+    }
+    .answer-box .answer-content {
+      font-size: 15px;
+      color: var(--text);
+      line-height: 1.8;
+    }
+    /* Buttons */
+    .btn {
+      display: inline-block;
+      padding: 10px 24px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      text-align: center;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+    .btn-action-row {
+      margin-top: 16px;
+      display: flex;
+      gap: 10px;
+    }
+    /* Bottom nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+      max-width: 750px;
+      margin: 0 auto;
+      box-shadow: 0 -2px 12px rgba(0,0,0,0.06);
+    }
+    .nav-btn {
+      padding: 10px 28px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+    .nav-btn:active { transform: scale(0.97); }
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .nav-prev {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .nav-next {
+      background: var(--primary);
+      color: #fff;
+    }
+    .nav-info {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+    .multi-hint {
+      font-size: 12px;
+      color: var(--text-hint);
+      margin-top: 8px;
+      margin-bottom: 4px;
+    }
+    .result-hint {
+      font-size: 14px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-top: 12px;
+      text-align: center;
+      font-weight: 500;
+    }
+    .result-hint.correct-hint {
+      background: var(--success-light);
+      color: var(--success);
+    }
+    .result-hint.wrong-hint {
+      background: var(--error-light);
+      color: var(--error);
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <a href="index.html" class="back-btn">‹</a>
+    <h1>刷题学习</h1>
+  </div>
+
+  <div class="tab-bar" id="tabBar"></div>
+
+  <div class="progress-section">
+    <div class="progress-info">
+      <span id="progressText">第 1 题 / 共 0 题</span>
+      <span id="progressPercent">0%</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div id="questionArea"></div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-btn nav-prev" id="prevBtn">上一题</button>
+    <span class="nav-info" id="navInfo">1 / 0</span>
+    <button class="nav-btn nav-next" id="nextBtn">下一题</button>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    (function () {
+      var tabs = [
+        { key: 'fillBlank', label: '填空题' },
+        { key: 'choice', label: '选择题' },
+        { key: 'term', label: '名词解释' },
+        { key: 'shortAnswer', label: '简答题' }
+      ];
+
+      // State: per-tab index + per-question interaction state
+      var state = {
+        currentTab: 'fillBlank',
+        indices: { fillBlank: 0, choice: 0, term: 0, shortAnswer: 0 },
+        // key = "tab-index", value = { revealed: bool, selected: [int], text: string, inputs: [string] }
+        qState: {}
+      };
+
+      function getStateKey(tab, idx) {
+        return tab + '-' + idx;
+      }
+
+      function getQState(tab, idx) {
+        var key = getStateKey(tab, idx);
+        if (!state.qState[key]) {
+          state.qState[key] = { revealed: false, selected: [], text: '', inputs: [] };
+        }
+        return state.qState[key];
+      }
+
+      // ---- Render Tab Bar ----
+      function renderTabs() {
+        var html = '';
+        for (var i = 0; i < tabs.length; i++) {
+          var active = tabs[i].key === state.currentTab ? ' active' : '';
+          html += '<div class="tab-item' + active + '" data-tab="' + tabs[i].key + '">' + tabs[i].label + '</div>';
+        }
+        document.getElementById('tabBar').innerHTML = html;
+        var tabItems = document.querySelectorAll('.tab-item');
+        for (var j = 0; j < tabItems.length; j++) {
+          (function (item) {
+            item.addEventListener('click', function () {
+              state.currentTab = item.getAttribute('data-tab');
+              renderTabs();
+              renderQuestion();
+            });
+          })(tabItems[j]);
+        }
+      }
+
+      // ---- Render Progress ----
+      function renderProgress() {
+        var data = QuizUtils.getTabData(state.currentTab);
+        var idx = state.indices[state.currentTab];
+        var total = data.length;
+        var percent = total > 0 ? Math.round(((idx + 1) / total) * 100) : 0;
+        document.getElementById('progressText').textContent = '第 ' + (idx + 1) + ' 题 / 共 ' + total + ' 题';
+        document.getElementById('progressPercent').textContent = percent + '%';
+        document.getElementById('progressFill').style.width = percent + '%';
+        document.getElementById('navInfo').textContent = (idx + 1) + ' / ' + total;
+        document.getElementById('prevBtn').disabled = (idx === 0);
+        document.getElementById('nextBtn').disabled = (idx === total - 1);
+      }
+
+      // ---- Render Question ----
+      function renderQuestion() {
+        var data = QuizUtils.getTabData(state.currentTab);
+        var idx = state.indices[state.currentTab];
+        var q = data[idx];
+        var qs = getQState(state.currentTab, idx);
+        var area = document.getElementById('questionArea');
+        var html = '';
+
+        html += '<div class="question-card">';
+        html += '<span class="question-type-tag">' + QuizUtils.getTabLabel(state.currentTab) + '</span>';
+
+        if (state.currentTab === 'fillBlank') {
+          html += renderFillBlank(q, qs);
+        } else if (state.currentTab === 'choice') {
+          html += renderChoice(q, qs);
+        } else {
+          html += renderSubjective(q, qs);
+        }
+
+        html += '</div>';
+        area.innerHTML = html;
+
+        // Bind events
+        bindEvents(q, qs);
+
+        renderProgress();
+      }
+
+      // ---- Fill-in-blank render ----
+      function renderFillBlank(q, qs) {
+        var html = '<div class="question-text">';
+        html += QuizUtils.renderFillBlankInputs(q.q, 'fill-input');
+        html += '</div>';
+
+        if (qs.revealed) {
+          html += '<div class="answer-box">';
+          html += '<div class="answer-label">参考答案</div>';
+          html += '<div class="answer-content">' + q.answer + '</div>';
+          html += '</div>';
+          html += '<div class="btn-action-row">';
+          html += '<button class="btn btn-outline" id="toggleAnswerBtn">隐藏答案</button>';
+          html += '</div>';
+        } else {
+          html += '<div class="btn-action-row">';
+          html += '<button class="btn btn-primary" id="toggleAnswerBtn">查看答案</button>';
+          html += '</div>';
+        }
+        return html;
+      }
+
+      // ---- Choice render ----
+      function renderChoice(q, qs) {
+        var isMulti = QuizUtils.isMultiChoice(q);
+        var html = '<div class="question-text">' + q.q + '</div>';
+
+        if (isMulti) {
+          html += '<div class="multi-hint">⚠️ 本题为多选题，请选择所有正确选项</div>';
+        }
+
+        var options = QuizUtils.filterValidOptions(q.options);
+        html += '<div class="options-list">';
+        for (var i = 0; i < options.length; i++) {
+          var letter = QuizUtils.indexToLetter(i);
+          var selected = qs.selected.indexOf(i) >= 0;
+          var cls = 'option-item';
+          if (qs.revealed) {
+            var correctLetters = q.answer.split('');
+            var isCorrect = correctLetters.indexOf(letter) >= 0;
+            if (isCorrect) {
+              cls += ' correct';
+            } else if (selected) {
+              cls += ' wrong';
+            }
+          } else if (selected) {
+            cls += ' selected';
+          }
+          html += '<div class="' + cls + '" data-option="' + i + '">';
+          html += '<div class="option-letter">' + letter + '</div>';
+          html += '<div class="option-text">' + options[i] + '</div>';
+          if (qs.revealed) {
+            var isCorrectOpt = q.answer.split('').indexOf(letter) >= 0;
+            if (isCorrectOpt) {
+              html += '<div class="option-check">✓</div>';
+            } else if (selected) {
+              html += '<div class="option-check">✗</div>';
+            }
+          }
+          html += '</div>';
+        }
+        html += '</div>';
+
+        if (qs.revealed) {
+          var isMultiCorrect = isMulti
+            ? QuizUtils.checkMultiAnswer(qs.selected, q.answer)
+            : (qs.selected.length > 0 && QuizUtils.indexToLetter(qs.selected[0]) === q.answer);
+          var hintText = isMultiCorrect ? '回答正确！' : '回答错误';
+          var hintCls = isMultiCorrect ? 'correct-hint' : 'wrong-hint';
+          if (qs.selected.length === 0) {
+            hintText = '未作答';
+            hintCls = 'wrong-hint';
+          }
+          html += '<div class="result-hint ' + hintCls + '">' + hintText + '</div>';
+          html += '<div class="answer-box">';
+          html += '<div class="answer-label">正确答案</div>';
+          html += '<div class="answer-content">' + q.answer + '</div>';
+          html += '</div>';
+          html += '<div class="btn-action-row">';
+          html += '<button class="btn btn-outline" id="resetChoiceBtn">重新作答</button>';
+          html += '</div>';
+        } else if (isMulti) {
+          html += '<div class="btn-action-row">';
+          html += '<button class="btn btn-primary" id="confirmChoiceBtn">确认答案</button>';
+          html += '</div>';
+        }
+        return html;
+      }
+
+      // ---- Subjective (term / short answer) render ----
+      function renderSubjective(q, qs) {
+        var html = '<div class="question-text">' + q.q + '</div>';
+        html += '<textarea class="answer-textarea" id="subjectiveInput" placeholder="请在此处输入你的答案...">' + (qs.text || '') + '</textarea>';
+
+        if (qs.revealed) {
+          html += '<div class="answer-box">';
+          html += '<div class="answer-label">参考答案</div>';
+          html += '<div class="answer-content">' + q.answer + '</div>';
+          html += '</div>';
+          html += '<div class="btn-action-row">';
+          html += '<button class="btn btn-outline" id="toggleAnswerBtn">隐藏参考答案</button>';
+          html += '</div>';
+        } else {
+          html += '<div class="btn-action-row">';
+          html += '<button class="btn btn-primary" id="toggleAnswerBtn">查看参考答案</button>';
+          html += '</div>';
+        }
+        return html;
+      }
+
+      // ---- Bind events ----
+      function bindEvents(q, qs) {
+        // Toggle answer (fill-blank & subjective)
+        var toggleBtn = document.getElementById('toggleAnswerBtn');
+        if (toggleBtn) {
+          toggleBtn.addEventListener('click', function () {
+            // Save text before re-render
+            if (state.currentTab === 'term' || state.currentTab === 'shortAnswer') {
+              var ta = document.getElementById('subjectiveInput');
+              if (ta) qs.text = ta.value;
+            }
+            qs.revealed = !qs.revealed;
+            renderQuestion();
+          });
+        }
+
+        // Subjective textarea auto-save
+        var subjInput = document.getElementById('subjectiveInput');
+        if (subjInput) {
+          subjInput.addEventListener('input', function () {
+            qs.text = this.value;
+          });
+        }
+
+        // Fill-in-blank inputs auto-save
+        var fillInputs = document.querySelectorAll('.fill-input');
+        for (var fi = 0; fi < fillInputs.length; fi++) {
+          (function (input) {
+            var blankIdx = parseInt(input.getAttribute('data-blank-index'), 10) - 1;
+            if (qs.inputs[blankIdx]) input.value = qs.inputs[blankIdx];
+            input.addEventListener('input', function () {
+              qs.inputs[blankIdx] = this.value;
+            });
+          })(fillInputs[fi]);
+        }
+
+        // Choice option click
+        var optionItems = document.querySelectorAll('.option-item');
+        for (var oi = 0; oi < optionItems.length; oi++) {
+          (function (item) {
+            item.addEventListener('click', function () {
+              if (qs.revealed) return;
+              var optIdx = parseInt(item.getAttribute('data-option'), 10);
+              if (QuizUtils.isMultiChoice(q)) {
+                // Toggle selection
+                var pos = qs.selected.indexOf(optIdx);
+                if (pos >= 0) {
+                  qs.selected.splice(pos, 1);
+                } else {
+                  qs.selected.push(optIdx);
+                }
+              } else {
+                // Single choice: immediate reveal
+                qs.selected = [optIdx];
+                qs.revealed = true;
+              }
+              renderQuestion();
+            });
+          })(optionItems[oi]);
+        }
+
+        // Confirm multi-choice
+        var confirmBtn = document.getElementById('confirmChoiceBtn');
+        if (confirmBtn) {
+          confirmBtn.addEventListener('click', function () {
+            if (qs.selected.length === 0) {
+              alert('请至少选择一个选项');
+              return;
+            }
+            qs.revealed = true;
+            renderQuestion();
+          });
+        }
+
+        // Reset choice
+        var resetBtn = document.getElementById('resetChoiceBtn');
+        if (resetBtn) {
+          resetBtn.addEventListener('click', function () {
+            qs.revealed = false;
+            qs.selected = [];
+            renderQuestion();
+          });
+        }
+      }
+
+      // ---- Navigation ----
+      document.getElementById('prevBtn').addEventListener('click', function () {
+        if (state.indices[state.currentTab] > 0) {
+          state.indices[state.currentTab]--;
+          renderQuestion();
+        }
+      });
+      document.getElementById('nextBtn').addEventListener('click', function () {
+        var data = QuizUtils.getTabData(state.currentTab);
+        if (state.indices[state.currentTab] < data.length - 1) {
+          state.indices[state.currentTab]++;
+          renderQuestion();
+        }
+      });
+
+      // ---- Init ----
+      renderTabs();
+      renderQuestion();
+    })();
+  </script>
+</body>
+</html>
